@@ -1,0 +1,36 @@
+<div class="reaction-control" data-reaction-control>
+    <form method="post" action="{% if reaction_target_type == 'post' %}{% url 'toggle_post_reaction' reaction_target.pk %}{% else %}{% url 'toggle_comment_reaction' reaction_target.pk %}{% endif %}">
+        {% csrf_token %}
+        <button
+            class="like-button reaction-main-button {% if user_reaction %}is-liked{% endif %}"
+            type="submit"
+            name="reaction"
+            value="{{ user_reaction|default:'like' }}"
+            data-reaction-main
+            aria-label="{% if user_reaction %}Change or remove your reaction{% else %}Like{% endif %}"
+        >
+            <span data-reaction-label>
+                {% if user_reaction %}
+                    {% for option in reaction_options %}{% if option.value == user_reaction %}{{ option.emoji }} {{ option.label }}{% endif %}{% endfor %}
+                {% else %}
+                    👍 Like
+                {% endif %}
+            </span>
+            <span aria-hidden="true"> · </span>
+            <span data-reaction-count>{{ reaction_count }}</span>
+        </button>
+    </form>
+    <button class="reaction-open-button" type="button" data-reaction-open aria-expanded="false" aria-label="Choose a reaction">⌄</button>
+    <div class="reaction-picker" data-reaction-picker role="group" aria-label="Choose a reaction" hidden>
+        {% for option in reaction_options %}
+            <form method="post" action="{% if reaction_target_type == 'post' %}{% url 'toggle_post_reaction' reaction_target.pk %}{% else %}{% url 'toggle_comment_reaction' reaction_target.pk %}{% endif %}">
+                {% csrf_token %}
+                <button type="submit" name="reaction" value="{{ option.value }}" data-reaction-option aria-pressed="{% if option.value == user_reaction %}true{% else %}false{% endif %}" aria-label="{{ option.label }}">
+                    <span aria-hidden="true">{{ option.emoji }}</span>
+                    <span>{{ option.label }}</span>
+                </button>
+            </form>
+        {% endfor %}
+    </div>
+    <span class="visually-hidden" data-reaction-status role="status" aria-live="polite"></span>
+</div>

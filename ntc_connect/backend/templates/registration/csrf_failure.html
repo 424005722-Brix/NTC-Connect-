@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+    <section class="auth-card">
+        <p class="eyebrow">SECURITY CHECK</p>
+        <h1>This form needs refreshing</h1>
+        <p class="auth-intro">For your protection, the form token did not match your current session. This can happen if you signed in or out in another tab, or left the form open for a while.</p>
+        <p>Reload the page and submit the form again. Your account security protection is still active.</p>
+        <div class="recovery-actions">
+            <a class="button" href="{% url 'login' %}">Return to log in</a>
+            <a class="secondary-link" href="{% url 'group_list' %}">Go to groups</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

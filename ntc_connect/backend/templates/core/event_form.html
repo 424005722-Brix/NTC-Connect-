@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-page">
+    <a class="back-link" href="{% url 'group_detail' group.pk %}">&larr; Back to {{ group.name }}</a>
+    <div class="page-heading">
+        <p class="eyebrow">BRING YOUR GROUP TOGETHER</p>
+        <h1>Create an event</h1>
+        <p class="page-lede">Members will be notified and can RSVP to your event.</p>
+    </div>
+    <form method="post" class="form-card">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="form-errors" role="alert">
+                <p>Please correct the event details:</p>
+                {{ form.errors }}
+            </div>
+        {% endif %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Publish event</button>
+    </form>
+</div>
+{% endblock %}

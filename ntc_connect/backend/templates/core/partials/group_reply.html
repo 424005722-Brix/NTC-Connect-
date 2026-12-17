@@ -1,0 +1,15 @@
+<div class="comment reply-comment" data-comment-id="{{ comment.pk }}">
+    <span class="member-avatar small-avatar" aria-hidden="true">{{ comment.author.profile.display_name|default:"N"|first|upper }}</span>
+    <div class="comment-body">
+        <strong>{{ comment.author.profile.display_name|default:"NTC student" }}</strong>
+        <p>{{ comment.content|linebreaksbr }}</p>
+        <div class="comment-actions">
+            {% if is_member %}
+                {% include "core/partials/reaction_picker.html" with reaction_target=comment reaction_target_type="comment" reaction_count=comment.reaction_count|default:0 user_reaction=comment.user_reaction|default:"" reaction_options=reaction_options %}
+                <a class="text-button" href="{% url 'report_comment' comment.pk %}">Report reply</a>
+            {% else %}
+                <span class="like-count">Reactions · {{ comment.reaction_count }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>

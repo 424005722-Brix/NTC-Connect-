@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTC: Connect</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=9">
+    <script src="{% static 'js/group_feed.js' %}?v=3" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="{% url 'group_list' %}" class="brand">
+                <img class="brand-mark" src="{% static 'images/ntc-seal.png' %}" alt="" aria-hidden="true">
+                <span>NTC: Connect</span>
+            </a>
+            <nav class="nav-links" aria-label="Main navigation">
+            {% if user.is_authenticated %}
+                <a class="nav-link" href="{% url 'group_list' %}">Explore groups</a>
+                <a class="nav-link nav-primary" href="{% url 'group_create' %}">Create a group</a>
+                <a class="nav-link" href="{% url 'notification_list' %}">
+                    Notifications{% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}
+                </a>
+                <a class="nav-link profile-link" href="{% url 'profile' %}">{{ user.email|default:"My profile" }}</a>
+                <form method="post" action="{% url 'logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="nav-link nav-button" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a class="nav-link" href="{% url 'login' %}">Log in</a>
+                <a class="nav-link nav-primary" href="{% url 'signup' %}">Join the community</a>
+            {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

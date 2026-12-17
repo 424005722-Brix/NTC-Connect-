@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-page">
+    <a class="back-link" href="{% url 'group_list' %}">&larr; Back to groups</a>
+    <div class="page-heading">
+        <p class="eyebrow">BRING PEOPLE TOGETHER</p>
+        <h1>Create a new group</h1>
+        <p class="page-lede">Give your community a name, a home, and a short introduction.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="form-card">
+        {% csrf_token %}
+        <p class="form-note">New groups and new categories are reviewed by NTC: Connect administrators before they become available.</p>
+        {{ form.non_field_errors }}
+        <p>
+            {{ form.name.label_tag }}
+            {{ form.name }}
+            {{ form.name.errors }}
+        </p>
+        <p>
+            {{ form.category.label_tag }}
+            {{ form.category }}
+            {{ form.category.errors }}
+        </p>
+        <div id="new-category-field" {% if form.category.value != "__new__" %}hidden{% endif %}>
+            {{ form.new_category.label_tag }}
+            {{ form.new_category }}
+            {{ form.new_category.errors }}
+            <p class="helptext">New categories stay unavailable until an administrator approves them.</p>
+        </div>
+        <p>
+            {{ form.description.label_tag }}
+            {{ form.description }}
+            {{ form.description.errors }}
+        </p>
+        <fieldset class="form-fieldset">
+            <legend>Group visibility</legend>
+            {{ form.visibility }}
+            {{ form.visibility.errors }}
+        </fieldset>
+        <p>
+            {{ form.membership_approval_required }}
+            {{ form.membership_approval_required.label_tag }}
+            {{ form.membership_approval_required.errors }}
+        </p>
+        <p>
+            {{ form.cover_image.label_tag }}
+            {{ form.cover_image }}
+            {{ form.cover_image.errors }}
+            <span class="helptext">Optional cover image, up to 5 MB.</span>
+        </p>
+        <button class="button" type="submit">Create group</button>
+    </form>
+</div>
+<script>
+    const categorySelect = document.getElementById("id_category");
+    const newCategoryField = document.getElementById("new-category-field");
+    const newCategoryInput = document.getElementById("id_new_category");
+
+    function updateNewCategoryField() {
+        const isNewCategory = categorySelect.value === "__new__";
+        newCategoryField.hidden = !isNewCategory;
+        newCategoryInput.required = isNewCategory;
+        if (!isNewCategory) {
+            newCategoryInput.value = "";
+        }
+    }
+
+    categorySelect.addEventListener("change", updateNewCategoryField);
+    updateNewCategoryField();
+</script>
+{% endblock %}

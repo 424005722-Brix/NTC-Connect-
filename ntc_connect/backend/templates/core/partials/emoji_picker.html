@@ -1,0 +1,8 @@
+<div class="emoji-composer" data-emoji-composer>
+    <button class="emoji-toggle" type="button" data-emoji-toggle aria-expanded="false" aria-label="Insert an emoji">😀</button>
+    <div class="emoji-picker" data-emoji-picker role="group" aria-label="Choose an emoji" hidden>
+        {% for emoji in composer_emojis %}
+            <button type="button" data-insert-emoji="{{ emoji }}" aria-label="Insert {{ emoji }}">{{ emoji }}</button>
+        {% endfor %}
+    </div>
+</div>

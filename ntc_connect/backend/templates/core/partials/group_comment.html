@@ -1,0 +1,40 @@
+<div class="comment-thread" data-comment-thread>
+    <div class="comment" data-comment-id="{{ comment.pk }}">
+        <span class="member-avatar small-avatar" aria-hidden="true">{{ comment.author.profile.display_name|default:"N"|first|upper }}</span>
+        <div class="comment-body">
+            {% if comment.is_hidden %}
+                <p class="muted-copy">This comment was hidden by a moderator.</p>
+            {% else %}
+                <strong>{{ comment.author.profile.display_name|default:"NTC student" }}</strong>
+                <p>{{ comment.content|linebreaksbr }}</p>
+                <div class="comment-actions">
+                    {% if is_member %}
+                        {% include "core/partials/reaction_picker.html" with reaction_target=comment reaction_target_type="comment" reaction_count=comment.reaction_count|default:0 user_reaction=comment.user_reaction|default:"" reaction_options=reaction_options %}
+                        <button class="text-button reply-toggle" type="button" data-reply-toggle="{{ comment.pk }}" aria-expanded="false">Reply</button>
+                        <a class="text-button" href="{% url 'report_comment' comment.pk %}">Report comment</a>
+                    {% else %}
+                        <span class="like-count">Reactions · {{ comment.reaction_count }}</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if not comment.is_hidden %}
+        <div class="reply-list" data-replies-for="{{ comment.pk }}">
+            {% for reply in comment.replies.all %}
+                {% include "core/partials/group_reply.html" with comment=reply %}
+            {% endfor %}
+        </div>
+        {% if is_member %}
+            <form id="reply-form-{{ comment.pk }}" class="comment-form reply-form" method="post" action="{% url 'create_post_comment' post.pk %}" data-async-form="reply" data-reply-form hidden>
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" value="{{ comment.pk }}">
+                <label class="visually-hidden" for="reply-{{ comment.pk }}">Write a reply</label>
+                <textarea id="reply-{{ comment.pk }}" name="content" data-emoji-target rows="2" maxlength="1000" placeholder="Write a reply..." required></textarea>
+                {% include "core/partials/emoji_picker.html" with composer_emojis=composer_emojis %}
+                <button class="button button-secondary" type="submit">Reply</button>
+                <span class="form-feedback" data-async-status role="status" aria-live="polite" hidden></span>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>

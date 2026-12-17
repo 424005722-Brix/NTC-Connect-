@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+{% block content %}
+    <section class="ntc-admin-welcome">
+        <p class="ntc-admin-eyebrow">NTC STUDENT COMMUNITY</p>
+        <h1>Community management</h1>
+        <p>Review member posts, manage groups and categories, and keep the student community running smoothly.</p>
+        <div class="ntc-admin-shortcuts">
+            <a href="{% url 'admin:core_grouppost_changelist' %}?status__exact=pending">Review group posts</a>
+            <a href="{% url 'admin:core_interestgroup_changelist' %}">Manage groups</a>
+            <a href="{% url 'admin:core_category_changelist' %}">Manage categories</a>
+        </div>
+    </section>
+    {{ block.super }}
+{% endblock %}

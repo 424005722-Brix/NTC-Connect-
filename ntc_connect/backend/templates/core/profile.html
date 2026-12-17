@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">YOUR NTC CONNECT</p>
+    <h1>Student profile</h1>
+    <p class="page-lede">Manage your profile and keep track of the communities you’ve joined.</p>
+</div>
+<div class="profile-layout">
+    <section class="profile-summary">
+        <span class="profile-avatar" aria-hidden="true">{{ profile.display_name|default:"N"|first|upper }}</span>
+        <h2>{{ profile.display_name|default:"NTC student" }}</h2>
+        <p class="profile-student-number">NTC email</p>
+        <p class="student-number-value">{{ user.email }}</p>
+        <p class="profile-student-number">Enrollment status</p>
+        <p class="student-number-value">{{ profile.get_enrollment_status_display }}</p>
+    </section>
+    <section class="panel">
+        <h2>About you</h2>
+        <form method="post" class="profile-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="button" type="submit">Save profile</button>
+        </form>
+    </section>
+</div>
+<section class="joined-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">YOUR COMMUNITIES</p>
+            <h2>Groups you’ve joined</h2>
+        </div>
+    </div>
+    <div class="joined-list">
+        {% for m in my_memberships %}
+            <a class="joined-item" href="{% url 'group_detail' m.group.pk %}">
+                <span class="badge">{{ m.group.category.name }}</span>
+                <strong>{{ m.group.name }}</strong>
+                <span class="joined-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+        {% empty %}
+            <div class="empty-state compact-empty">
+                <h2>No groups yet</h2>
+                <p>Find a community that interests you and join in.</p>
+                <a class="button button-secondary" href="{% url 'group_list' %}">Explore groups</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

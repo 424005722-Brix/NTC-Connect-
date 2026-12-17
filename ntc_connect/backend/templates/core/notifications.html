@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">YOUR UPDATES</p>
+    <h1>Notifications</h1>
+    <p class="page-lede">Keep up with group activity, requests, and event updates.</p>
+</div>
+{% if notifications %}
+    <form method="post" action="{% url 'mark_notifications_read' %}" class="notification-controls">
+        {% csrf_token %}
+        <button class="button button-secondary" type="submit">Mark all as read</button>
+    </form>
+    <div class="notification-list">
+        {% for notification in notifications %}
+            <article class="notification-card {% if not notification.read_at %}is-unread{% endif %}">
+                <div>
+                    <p>{{ notification.message }}</p>
+                    <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"M j, Y · g:i A" }}</time>
+                </div>
+                <a class="button button-secondary" href="{% url 'open_notification' notification.pk %}">Open</a>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2>You’re all caught up</h2>
+        <p>New activity in your groups will appear here.</p>
+    </div>
+{% endif %}
+{% endblock %}

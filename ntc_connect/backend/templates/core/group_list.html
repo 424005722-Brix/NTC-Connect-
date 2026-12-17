@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">NTC STUDENT COMMUNITY</p>
+        <h1>Find your people.</h1>
+        <p class="page-lede">Explore student groups, discover shared interests, and find a community on campus.</p>
+    </div>
+    <a class="button" href="{% url 'group_create' %}">Start a group</a>
+</section>
+<form method="get" class="filter-bar discovery-form">
+    <div>
+        <label for="q">Search groups</label>
+        <input type="search" name="q" id="q" value="{{ search_query }}" placeholder="Name, description, or category">
+    </div>
+    <div>
+        <label for="category">Browse by interest</label>
+        <select name="category" id="category">
+            <option value="">All categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="sort">Sort by</label>
+        <select name="sort" id="sort">
+            <option value="recent" {% if sort_by == "recent" %}selected{% endif %}>Recently created</option>
+            <option value="popular" {% if sort_by == "popular" %}selected{% endif %}>Most members</option>
+            <option value="name" {% if sort_by == "name" %}selected{% endif %}>Name</option>
+        </select>
+    </div>
+    <button class="button button-secondary" type="submit">Search</button>
+</form>
+<div class="grid">
+    {% for group in groups %}
+        <article class="card group-card">
+            <div>
+                {% if group.cover_image %}
+                    <img class="group-cover" src="{{ group.cover_image.url }}" alt="{{ group.name }} cover image" loading="lazy">
+                {% endif %}
+                <span class="badge">{{ group.category.name }}</span>
+                {% if group.visibility == "private" %}<span class="privacy-pill">Private</span>{% endif %}
+                <h2><a href="{% url 'group_detail' group.pk %}">{{ group.name }}</a></h2>
+                {% if group.visibility == "public" or group.pk in joined_group_ids or user.is_staff or user.is_superuser %}
+                    <p class="group-description">{{ group.description|truncatechars:140 }}</p>
+                {% else %}
+                    <p class="group-description">Join this private group to see its community.</p>
+                {% endif %}
+            </div>
+            <div class="group-card-footer">
+                <p class="meta"><span>Hosted by</span> {{ group.creator.profile.display_name|default:"NTC student" }}
+                    {% if group.visibility == "public" or group.pk in joined_group_ids or user.is_staff or user.is_superuser %}
+                        <span class="meta-divider">·</span> <span>{{ group.member_count }} member{{ group.member_count|pluralize }}</span>
+                    {% endif %}
+                </p>
+                {% if group.creator_id == user.id %}
+                    <span class="badge">Group owner</span>
+                {% else %}
+                    <form method="post" action="{% url 'toggle_membership' group.pk %}">
+                        {% csrf_token %}
+                        {% if group.pk in joined_group_ids %}
+                            <button class="button button-muted" type="submit">Leave group</button>
+                        {% elif group.pk in pending_group_ids %}
+                            <button class="button button-muted" type="submit">Cancel request</button>
+                        {% elif group.membership_approval_required %}
+                            <button class="button button-secondary" type="submit">Request to join</button>
+                        {% else %}
+                            <button class="button button-secondary" type="submit">Join group</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">✦</span>
+            <h2>No groups found yet</h2>
+            <p>Try another category or start a group of your own.</p>
+            <a class="button button-secondary" href="{% url 'group_create' %}">Create a group</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,287 @@
+:root {
+    --ntc-admin-navy: #142b49;
+    --ntc-admin-teal: #287a73;
+    --ntc-admin-teal-dark: #20645e;
+    --ntc-admin-gold: #f0c46c;
+    --ntc-admin-line: #e1e8f0;
+    --ntc-admin-shadow: 0 12px 32px rgba(20, 43, 73, 0.08);
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+#header {
+    min-height: 64px;
+    padding: 10px 24px;
+    border-bottom: 3px solid var(--ntc-admin-gold);
+    background: var(--ntc-admin-navy);
+    color: #fff;
+}
+
+.ntc-admin-brand a {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #fff !important;
+    font-size: 1.05rem;
+    font-weight: 750;
+    letter-spacing: 0.01em;
+}
+
+.ntc-admin-brand a:hover {
+    color: #fff !important;
+    text-decoration: none;
+}
+
+.ntc-admin-mark {
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    padding: 2px;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+}
+
+.ntc-admin-label {
+    margin-left: 4px;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    color: #d5e0ed;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+}
+
+#user-tools {
+    color: #d5e0ed;
+    font-size: 0.82rem;
+}
+
+#user-tools a:link,
+#user-tools a:visited {
+    color: #fff;
+}
+
+.breadcrumbs {
+    padding: 13px 24px;
+    border-bottom: 1px solid var(--ntc-admin-line);
+    background: var(--darkened-bg);
+    color: var(--body-quiet-color);
+}
+
+.breadcrumbs a {
+    color: var(--ntc-admin-teal);
+}
+
+#content {
+    padding: 28px 30px 42px;
+}
+
+#content h1 {
+    margin-bottom: 20px;
+    color: var(--body-fg);
+    font-size: 1.8rem;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+}
+
+.ntc-admin-welcome {
+    margin: 0 0 26px;
+    padding: 25px 28px;
+    border: 1px solid var(--ntc-admin-line);
+    border-left: 5px solid var(--ntc-admin-teal);
+    border-radius: 14px;
+    background: var(--body-bg);
+    box-shadow: var(--ntc-admin-shadow);
+}
+
+.ntc-admin-eyebrow {
+    margin: 0 0 6px;
+    color: var(--ntc-admin-teal);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.ntc-admin-welcome h1 {
+    margin: 0 0 8px !important;
+    font-size: 1.7rem !important;
+}
+
+.ntc-admin-welcome > p:not(.ntc-admin-eyebrow) {
+    max-width: 700px;
+    margin: 0;
+    color: var(--body-quiet-color);
+}
+
+.ntc-admin-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.ntc-admin-shortcuts a {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    padding: 7px 12px;
+    border: 1px solid var(--ntc-admin-line);
+    border-radius: 8px;
+    background: var(--body-bg);
+    color: var(--ntc-admin-teal);
+    font-size: 0.83rem;
+    font-weight: 700;
+}
+
+.ntc-admin-shortcuts a:hover {
+    border-color: var(--ntc-admin-teal);
+    background: var(--ntc-admin-teal);
+    color: #fff;
+    text-decoration: none;
+}
+
+#content-main .module,
+#content-related .module,
+.module,
+.inline-group {
+    overflow: hidden;
+    border: 1px solid var(--ntc-admin-line);
+    border-radius: 12px;
+    background: var(--body-bg);
+    box-shadow: 0 6px 20px rgba(20, 43, 73, 0.045);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    padding: 12px 16px;
+    background: var(--ntc-admin-navy);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.module table th,
+.module table td {
+    padding: 10px 14px;
+    border-color: var(--ntc-admin-line);
+}
+
+.module table tr:nth-child(even) {
+    background: color-mix(in srgb, var(--body-bg) 92%, var(--ntc-admin-teal) 8%);
+}
+
+a:link,
+a:visited {
+    color: var(--ntc-admin-teal);
+}
+
+a:hover {
+    color: var(--ntc-admin-teal-dark);
+}
+
+.object-tools a,
+.object-tools a:link,
+.object-tools a:visited,
+.addlink,
+.changelink,
+.deletelink {
+    border-radius: 7px;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+input[type="reset"],
+button,
+.submit-row input,
+a.button {
+    border-radius: 8px;
+    font-weight: 650;
+}
+
+input[type="submit"],
+.submit-row input,
+.default,
+button.default {
+    border-color: var(--ntc-admin-teal);
+    background: var(--ntc-admin-teal);
+}
+
+input[type="submit"]:hover,
+.submit-row input:hover,
+.default:hover,
+button.default:hover {
+    background: var(--ntc-admin-teal-dark);
+}
+
+input,
+select,
+textarea {
+    border-radius: 6px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--ntc-admin-teal);
+    outline-color: var(--ntc-admin-teal);
+}
+
+#changelist-filter {
+    overflow: hidden;
+    border: 1px solid var(--ntc-admin-line);
+    border-radius: 10px;
+    background: var(--body-bg);
+}
+
+#changelist-filter h2 {
+    background: var(--ntc-admin-navy);
+    color: #fff;
+}
+
+.login #container {
+    overflow: hidden;
+    border: 1px solid var(--ntc-admin-line);
+    border-radius: 16px;
+    box-shadow: var(--ntc-admin-shadow);
+}
+
+.login #header {
+    padding: 18px 22px;
+}
+
+.login #content {
+    padding: 26px;
+}
+
+@media (max-width: 767px) {
+    #header {
+        padding: 10px 14px;
+    }
+
+    .ntc-admin-label {
+        display: none;
+    }
+
+    #content {
+        padding: 20px 14px 32px;
+    }
+
+    .breadcrumbs {
+        padding: 11px 14px;
+    }
+
+    .ntc-admin-welcome {
+        padding: 20px;
+    }
+
+    .login #container {
+        width: min(100% - 24px, 480px);
+        margin: 35px auto;
+    }
+}

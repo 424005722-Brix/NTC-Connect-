@@ -1,0 +1,27 @@
+<article class="post-card pending-post">
+    <header class="post-header">
+        <span class="member-avatar" aria-hidden="true">{{ post.author.profile.display_name|default:"N"|first|upper }}</span>
+        <div class="post-author">
+            <strong>{{ post.author.profile.display_name|default:"NTC student" }}</strong>
+            <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"M j, Y · g:i A" }}</time>
+        </div>
+        <span class="pending-pill">Pending review</span>
+    </header>
+    <div class="post-content">{{ post.content|linebreaksbr }}</div>
+    {% if post.media.all %}
+        <div class="post-media-grid">
+            {% for attachment in post.media.all %}
+                {% if attachment.media_type == "image" %}
+                    <a href="{% url 'post_media_file' attachment.pk %}" target="_blank" rel="noopener">
+                        <img src="{% url 'post_media_file' attachment.pk %}" alt="Photo attached to post" loading="lazy">
+                    </a>
+                {% else %}
+                    <video controls preload="metadata">
+                        <source src="{% url 'post_media_file' attachment.pk %}" type="{{ attachment.mime_type }}">
+                        Your browser does not support embedded video.
+                    </video>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</article>

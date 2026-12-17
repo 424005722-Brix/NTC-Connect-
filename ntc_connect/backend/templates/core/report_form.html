@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-page">
+    <a class="back-link" href="{% url 'group_detail' group.pk %}">&larr; Back to {{ group.name }}</a>
+    <div class="page-heading">
+        <p class="eyebrow">COMMUNITY SAFETY</p>
+        <h1>Report content</h1>
+        <p class="page-lede">Your report will be reviewed by the moderation team.</p>
+    </div>
+    <div class="panel report-preview">
+        <strong>{{ target }}</strong>
+        {% if target.content %}<p>{{ target.content|truncatechars:280 }}</p>{% endif %}
+    </div>
+    <form method="post" class="form-card">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="form-errors" role="alert">
+                <p>Please select a reason for this report.</p>
+                {{ form.errors }}
+            </div>
+        {% endif %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Submit report</button>
+    </form>
+</div>
+{% endblock %}

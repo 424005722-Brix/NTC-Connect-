@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-page">
+    <a class="back-link" href="{% url 'group_detail' group.pk %}">&larr; Back to {{ group.name }}</a>
+    <div class="page-heading">
+        <p class="eyebrow">GROUP MANAGEMENT</p>
+        <h1>Group settings</h1>
+        <p class="page-lede">Update your group information, visibility, join policy, and cover image.</p>
+    </div>
+    {% if cooldown_active %}
+        <p class="form-note">Settings and cover updates are on a 14-day cooldown. You can make your next change after {{ cooldown_until|date:"M j, Y, g:i A" }}.</p>
+    {% else %}
+        <p class="form-note">After you save a change, all group settings and cover updates will be locked for 14 days.</p>
+    {% endif %}
+    {% if group.cover_image %}
+        <figure class="current-cover">
+            <img class="group-cover" src="{{ group.cover_image.url }}" alt="{{ group.name }} current cover image">
+            <figcaption class="muted-copy">Current group cover</figcaption>
+        </figure>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="form-card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <fieldset class="settings-fieldset" {% if cooldown_active %}disabled{% endif %}>
+            {{ form.as_p }}
+            <button class="button" type="submit">Save group settings</button>
+        </fieldset>
+    </form>
+</div>
+{% endblock %}

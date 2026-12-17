@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | NTC: Connect Admin{% endblock %}
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=2">
+{% endblock %}
+{% block branding %}
+    <div id="site-name" class="ntc-admin-brand">
+        <a href="{% url 'admin:index' %}">
+            <img class="ntc-admin-mark" src="{% static 'images/ntc-seal.png' %}" alt="" aria-hidden="true">
+            <span>NTC: Connect</span>
+            <span class="ntc-admin-label">ADMINISTRATION</span>
+        </a>
+    </div>
+    {% if user.is_anonymous %}
+        {% include "admin/color_theme_toggle.html" %}
+    {% endif %}
+{% endblock %}
+{% block nav-global %}{% endblock %}

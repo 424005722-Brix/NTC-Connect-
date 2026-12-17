@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back-link" href="{% url 'group_list' %}">&larr; All groups</a>
+<article class="detail-card">
+    {% if group.cover_image %}
+        <img class="group-cover detail-cover" src="{{ group.cover_image.url }}" alt="{{ group.name }} cover image">
+    {% endif %}
+    <header class="detail-header">
+        <span class="badge">{{ group.category.name }}</span>
+        <div class="detail-badges">
+            <span class="privacy-pill">{{ group.get_visibility_display }}</span>
+            <span class="status-pill">{{ group.get_status_display }}</span>
+        </div>
+    </header>
+    <h1>{{ group.name }}</h1>
+    {% if not is_group_approved %}
+        <p class="join-feed-note">Group information will be available after staff approval.</p>
+    {% elif can_view_group_content %}
+        <p class="detail-description">{{ group.description }}</p>
+    {% else %}
+        <p class="join-feed-note">This is a private group. Join to view its posts, events, and member list.</p>
+    {% endif %}
+    <div class="detail-meta">
+        <span>Hosted by <strong>{{ group.creator.profile.display_name|default:"NTC student" }}</strong></span>
+        {% if can_view_group_content %}
+            <span>{{ group.member_count }} member{{ group.member_count|pluralize }}</span>
+        {% endif %}
+        {% if group.membership_approval_required %}<span>Membership by approval</span>{% endif %}
+    </div>
+    {% if is_group_approved and group.creator_id != user.id %}
+        <form method="post" action="{% url 'toggle_membership' group.pk %}">
+            {% csrf_token %}
+            {% if is_member %}
+                <button class="button button-muted" type="submit">Leave group</button>
+            {% elif membership and membership.status == "pending" %}
+                <button class="button button-muted" type="submit">Cancel membership request</button>
+            {% elif group.membership_approval_required %}
+                <button class="button" type="submit">Request to join</button>
+            {% else %}
+                <button class="button" type="submit">Join this group</button>
+            {% endif %}
+        </form>
+    {% endif %}
+</article>
+
+{% if is_group_approved %}
+{% if is_group_manager %}
+    <section class="panel management-panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">GROUP MANAGEMENT</p>
+                <h2>Membership and moderators</h2>
+            </div>
+            <a class="button button-secondary" href="{% url 'group_settings' group.pk %}">Group settings</a>
+        </div>
+        {% if pending_memberships %}
+            <h3>Membership requests</h3>
+            <ul class="management-list">
+                {% for membership_request in pending_memberships %}
+                    <li>
+                        <span>{{ membership_request.user.profile.display_name|default:"NTC student" }}</span>
+                        <div class="management-actions">
+                            <form method="post" action="{% url 'review_membership' group.pk membership_request.pk 'approve' %}">
+                                {% csrf_token %}
+                                <button class="button button-secondary" type="submit">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'review_membership' group.pk membership_request.pk 'reject' %}">
+                                {% csrf_token %}
+                                <button class="button button-muted" type="submit">Decline</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted-copy">No membership requests are waiting.</p>
+        {% endif %}
+        <h3>Moderators</h3>
+        <ul class="management-list">
+            {% for moderator in moderators %}
+                <li>
+                    <span>{{ moderator.user.profile.display_name|default:"NTC student" }}</span>
+                    {% if is_group_owner %}
+                        <form method="post" action="{% url 'remove_group_moderator' group.pk moderator.user_id %}">
+                            {% csrf_token %}
+                            <button class="button button-muted" type="submit">Remove</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li class="muted-copy">No moderators have been appointed.</li>
+            {% endfor %}
+        </ul>
+        {% if can_add_moderator %}
+            <form method="post" action="{% url 'add_group_moderator' group.pk %}" class="inline-settings-form">
+                {% csrf_token %}
+                {{ moderator_form.as_p }}
+                <button class="button button-secondary" type="submit">Appoint moderator</button>
+            </form>
+        {% elif is_group_owner %}
+            <p class="muted-copy">Approved members can be appointed as moderators.</p>
+        {% endif %}
+    </section>
+{% endif %}
+
+<section class="events-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">UPCOMING</p>
+            <h2>Group events</h2>
+        </div>
+        {% if is_group_manager %}
+            <a class="button button-secondary" href="{% url 'create_group_event' group.pk %}">Create event</a>
+        {% endif %}
+    </div>
+    {% if can_view_group_content %}
+        <div class="event-list">
+            {% for event in events %}
+                <article class="event-card">
+                    <div class="event-heading">
+                        <div>
+                            <h3>{{ event.title }}</h3>
+                            <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"M j, Y · g:i A" }}</time>
+                        </div>
+                        <span class="count-pill">{{ event.rsvp_count }} going</span>
+                    </div>
+                    <p class="event-location">{{ event.location }}</p>
+                    {% if event.description %}<p>{{ event.description|linebreaksbr }}</p>{% endif %}
+                    {% if is_member %}
+                        <form method="post" action="{% url 'toggle_event_rsvp' event.pk %}">
+                            {% csrf_token %}
+                            {% if event.pk in rsvped_event_ids %}
+                                <button class="button button-muted" type="submit">Cancel RSVP</button>
+                            {% else %}
+                                <button class="button button-secondary" type="submit">I’m going</button>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="empty-state compact-empty">
+                    <h2>No upcoming events</h2>
+                    <p>Group moderators can create an event for members to RSVP to.</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="join-feed-note">Join this group to view events and RSVP.</div>
+    {% endif %}
+</section>
+
+<section class="feed-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">GROUP UPDATES</p>
+            <h2>Posts</h2>
+        </div>
+    </div>
+    {% if is_member %}
+        <form class="post-composer" method="post" enctype="multipart/form-data" action="{% url 'create_group_post' group.pk %}" data-async-form="post">
+            {% csrf_token %}
+            <label for="{{ post_form.content.id_for_label }}">Share something with the group</label>
+            {{ post_form.content }}
+            {% include "core/partials/emoji_picker.html" with composer_emojis=composer_emojis %}
+            <div class="post-attachments">
+                <label for="{{ post_form.media_files.id_for_label }}">Add photos or videos</label>
+                {{ post_form.media_files }}
+                <span>Up to 4 files, 20 MB each. JPEG, PNG, WebP, MP4, or WebM.</span>
+                <div class="attachment-preview-grid" data-attachment-previews aria-live="polite" hidden></div>
+            </div>
+            <div class="composer-footer">
+                <span>Posts appear in the feed after an admin approves them.</span>
+                <button class="button" type="submit">Submit for review</button>
+            </div>
+            <span class="form-feedback" data-async-status role="status" aria-live="polite" hidden></span>
+        </form>
+    {% elif can_view_group_content %}
+        <div class="join-feed-note">Join this group to post, comment, and react.</div>
+    {% else %}
+        <div class="join-feed-note">Join this private group to view its posts and take part in the conversation.</div>
+    {% endif %}
+    {% if can_view_group_content %}
+        <div class="post-list" data-post-list>
+            {% for post in posts %}
+                <article class="post-card {% if post.is_pinned %}pinned-post{% endif %}">
+                    <header class="post-header">
+                        <span class="member-avatar" aria-hidden="true">{{ post.author.profile.display_name|default:"N"|first|upper }}</span>
+                        <div class="post-author">
+                            <strong>{{ post.author.profile.display_name|default:"NTC student" }}</strong>
+                            <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"M j, Y · g:i A" }}</time>
+                        </div>
+                        {% if post.is_pinned %}<span class="pinned-pill">Pinned</span>{% endif %}
+                        {% if post.status == "pending" %}
+                            <span class="pending-pill">Pending review</span>
+                        {% elif post.status == "rejected" %}
+                            <span class="rejected-pill">Rejected</span>
+                        {% endif %}
+                    </header>
+                    <div class="post-content">{{ post.content|linebreaksbr }}</div>
+                    {% if post.media.all %}
+                        <div class="post-media-grid">
+                            {% for attachment in post.media.all %}
+                                {% if attachment.media_type == "image" %}
+                                    <a href="{% url 'post_media_file' attachment.pk %}" target="_blank" rel="noopener">
+                                        <img src="{% url 'post_media_file' attachment.pk %}" alt="Photo attached to post" loading="lazy">
+                                    </a>
+                                {% else %}
+                                    <video controls preload="metadata">
+                                        <source src="{% url 'post_media_file' attachment.pk %}" type="{{ attachment.mime_type }}">
+                                        Your browser does not support embedded video.
+                                    </video>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if post.status == "approved" %}
+                        <div class="post-actions">
+                            {% if is_member %}
+                                {% include "core/partials/reaction_picker.html" with reaction_target=post reaction_target_type="post" reaction_count=post.reaction_count user_reaction=post.user_reaction reaction_options=reaction_options %}
+                            {% else %}
+                                <span class="like-count">Reactions · {{ post.reaction_count }}</span>
+                            {% endif %}
+                            <span class="comment-count" data-comment-count="{{ post.comment_count }}">{{ post.comment_count }} comment{{ post.comment_count|pluralize }}</span>
+                            {% if is_group_manager %}
+                                <form method="post" action="{% url 'toggle_post_pin' post.pk %}">
+                                    {% csrf_token %}
+                                    <button class="text-button" type="submit">{% if post.is_pinned %}Unpin{% else %}Pin{% endif %}</button>
+                                </form>
+                            {% endif %}
+                            {% if is_member %}
+                                <a class="text-button" href="{% url 'report_post' post.pk %}">Report</a>
+                            {% endif %}
+                        </div>
+                        <div class="comment-list">
+                            {% for comment in post.comments.all %}
+                                {% include "core/partials/group_comment.html" with comment=comment post=post is_member=is_member reaction_options=reaction_options composer_emojis=composer_emojis %}
+                            {% empty %}
+                                <p class="no-comments">No comments yet.</p>
+                            {% endfor %}
+                        </div>
+                        {% if is_member %}
+                            <form class="comment-form" method="post" action="{% url 'create_post_comment' post.pk %}" data-async-form="comment">
+                                {% csrf_token %}
+                                <label class="visually-hidden" for="comment-{{ post.pk }}">Write a comment</label>
+                                <textarea id="comment-{{ post.pk }}" name="content" data-emoji-target rows="2" maxlength="1000" placeholder="Write a comment..." required></textarea>
+                                {% include "core/partials/emoji_picker.html" with composer_emojis=composer_emojis %}
+                                <button class="button button-secondary" type="submit">Comment</button>
+                                <span class="form-feedback" data-async-status role="status" aria-live="polite" hidden></span>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="empty-state compact-empty">
+                    <h2>No posts yet</h2>
+                    <p>Group members can share updates here. Posts appear after admin approval.</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+{% if can_view_group_content %}
+<section class="members-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">THE COMMUNITY</p>
+            <h2>Members</h2>
+        </div>
+        <span class="count-pill">{{ group.member_count }}</span>
+    </div>
+    <ul class="member-list">
+        {% for m in approved_memberships %}
+            <li><span class="member-avatar" aria-hidden="true">{{ m.user.profile.display_name|default:"N"|first|upper }}</span>{{ m.user.profile.display_name|default:"NTC student" }}</li>
+        {% empty %}
+            <li class="empty-member">No members yet. Be the first to join.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% else %}
+<section class="panel review-notice">
+    {% if group.status == "pending" %}
+        <h2>Waiting for administrator approval</h2>
+        <p>Your group is not visible to students until an administrator approves it.</p>
+        {% if group.category.status == "pending" %}
+            <p>Your new category, <strong>{{ group.category.name }}</strong>, must be approved before this group can be approved.</p>
+        {% endif %}
+    {% elif group.status == "rejected" %}
+        <h2>Group not approved</h2>
+        <p>This group was not approved. Contact an administrator if you need more information.</p>
+    {% else %}
+        <h2>Group unavailable</h2>
+        <p>This group is not currently available to students.</p>
+    {% endif %}
+    <p>Group settings will be available after approval.</p>
+</section>
+{% endif %}
+{% endblock %}

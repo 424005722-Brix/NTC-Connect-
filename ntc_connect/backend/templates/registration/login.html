@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+    <section class="auth-card">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Log in to your community</h1>
+        <p class="auth-intro">Sign in with your NTC email after staff verifies your current enrollment.</p>
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="button auth-submit" type="submit">Log in</button>
+        </form>
+        <p class="auth-switch">New to NTC: Connect? <a href="{% url 'signup' %}">Create a student account</a>.</p>
+    </section>
+</div>
+{% endblock %}

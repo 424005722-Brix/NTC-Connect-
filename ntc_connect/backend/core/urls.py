@@ -1,0 +1,40 @@
+from django.urls import path
+from . import api_views, views
+
+urlpatterns = [
+    path("", views.group_list, name="group_list"),
+    path("groups/new/", views.group_create, name="group_create"),
+    path("groups/<int:pk>/", views.group_detail, name="group_detail"),
+    path("groups/<int:pk>/toggle/", views.toggle_membership, name="toggle_membership"),
+    path("groups/<int:pk>/settings/", views.group_settings, name="group_settings"),
+    path("groups/<int:pk>/moderators/add/", views.add_group_moderator, name="add_group_moderator"),
+    path(
+        "groups/<int:group_pk>/moderators/<int:user_pk>/remove/",
+        views.remove_group_moderator,
+        name="remove_group_moderator",
+    ),
+    path(
+        "groups/<int:group_pk>/memberships/<int:membership_pk>/<str:decision>/",
+        views.review_membership,
+        name="review_membership",
+    ),
+    path("groups/<int:pk>/events/new/", views.create_group_event, name="create_group_event"),
+    path("groups/<int:pk>/posts/", views.create_group_post, name="create_group_post"),
+    path("posts/<int:pk>/pin/", views.toggle_post_pin, name="toggle_post_pin"),
+    path("posts/<int:pk>/report/", views.report_post, name="report_post"),
+    path("posts/<int:pk>/comments/", views.create_post_comment, name="create_post_comment"),
+    path("posts/<int:pk>/like/", views.toggle_post_reaction, name="toggle_post_reaction"),
+    path("comments/<int:pk>/react/", views.toggle_comment_reaction, name="toggle_comment_reaction"),
+    path("comments/<int:pk>/report/", views.report_comment, name="report_comment"),
+    path("post-media/<int:pk>/", views.post_media_file, name="post_media_file"),
+    path("events/<int:pk>/rsvp/", views.toggle_event_rsvp, name="toggle_event_rsvp"),
+    path("notifications/", views.notification_list, name="notification_list"),
+    path("notifications/read-all/", views.mark_notifications_read, name="mark_notifications_read"),
+    path("notifications/<int:pk>/open/", views.open_notification, name="open_notification"),
+    path("profile/", views.profile_view, name="profile"),
+    path("api/login/", api_views.api_login, name="api_login"),
+    path("api/stats/", api_views.api_stats, name="api_stats"),
+    path("api/groups/", api_views.api_groups, name="api_groups"),
+    path("api/groups/<int:pk>/moderate/", api_views.api_moderate_group, name="api_moderate_group"),
+    path("api/categories/", api_views.api_categories, name="api_categories"),
+]

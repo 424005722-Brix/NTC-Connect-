@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+    <section class="auth-card signup-card">
+        <p class="eyebrow">JOIN THE COMMUNITY</p>
+        <h1>Create your student account</h1>
+        <p class="auth-intro">Register with your nine-digit NTC email. NTC staff will manually verify your current enrollment before your account can be used.</p>
+        <p class="password-note">Use at least 8 characters and avoid common passwords.</p>
+        {% if form.errors %}
+            <div class="form-errors" role="alert">
+                <p>We could not create your account. Please fix the following:</p>
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="button auth-submit" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+    </section>
+</div>
+{% endblock %}
